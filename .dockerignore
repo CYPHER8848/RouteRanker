@@ -32,3 +32,7 @@ frontend/dist
 **/*.pem
 **/*.docx
 **/*.pdf
+
+# Render build and runtime secrets.
+github_bundle_token
+router-users.json

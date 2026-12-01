@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1
+WORKDIR /app
+COPY requirements-api.txt ./
+RUN pip install --no-cache-dir -r requirements-api.txt \
+    && groupadd --gid 10001 app \
+    && useradd --uid 10001 --gid app --no-create-home app
+COPY backend/ ./backend/
+COPY scripts/ ./scripts/
+COPY documentation/render-bundle.sha256 ./documentation/render-bundle.sha256
+RUN --mount=type=secret,id=github_bundle_token,required=true python -m scripts.restore_render_bundle \
+    && mkdir -p /app/data/app/monitor_snapshots \
+    && chown -R app:app /app/data/app/monitor_snapshots
+USER 10001:10001
+EXPOSE 10000
+CMD ["sh", "-c", "exec python -m uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]
