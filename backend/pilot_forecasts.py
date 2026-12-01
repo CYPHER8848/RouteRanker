@@ -38,6 +38,10 @@ class Target(BaseModel):
 @router.post('/api/pilot/forecasts',status_code=201)
 def register(target: Target,request: Request):
     require_role(request,'planner')
+    return register_forecast(target, request.state.actor)
+
+
+def register_forecast(target: Target, actor: str):
     if forecast_provider.MODEL_ID==forecast_provider.REFERENCE_ID:
         raise HTTPException(409,'A fitted challenger is required to register a matched model and baseline.')
     now=datetime.now(timezone.utc)
@@ -71,7 +75,7 @@ def register(target: Target,request: Request):
             raise HTTPException(409,'Target service day began during capture.')
         saved=conn.execute("""INSERT INTO rr_pilot_forecasts(route,target_date,issued_at,data_version,model_version,actor,payload)
          VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING *""",
-         (target.route,target.target_date,now,version,forecast_provider.MODEL_ID,request.state.actor,Jsonb(payload))).fetchone()
+         (target.route,target.target_date,now,version,forecast_provider.MODEL_ID,actor,Jsonb(payload))).fetchone()
         if not saved:
             raise HTTPException(409,'A forecast already exists for this route and date.')
         return saved
@@ -133,6 +137,10 @@ def registered(route: str, all_routes: bool = False):
 @router.post('/api/pilot/forecasts/score')
 def score(target: Target,request: Request):
     require_role(request,'reviewer')
+    return score_forecast(target)
+
+
+def score_forecast(target: Target):
     ny=ZoneInfo('America/New_York')
     maturity=datetime.combine(target.target_date+timedelta(days=15),datetime.min.time(),ny)
     if datetime.now(timezone.utc) < maturity:

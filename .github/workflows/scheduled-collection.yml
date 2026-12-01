@@ -1,0 +1,50 @@
+name: Scheduled RouteRanker collection
+
+on:
+  schedule:
+    - cron: '23 */3 * * *'
+    - cron: '43 12 * * *'
+  workflow_dispatch:
+    inputs:
+      job:
+        type: choice
+        options: [ridership, live]
+        default: ridership
+
+permissions:
+  contents: read
+
+concurrency:
+  group: route-ranker-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: vars.ROUTER_SCHEDULED_COLLECTION == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.ROUTER_DATABASE_URL }}
+      MTA_BUS_TIME_API_KEY: ${{ secrets.MTA_BUS_TIME_API_KEY }}
+      ROUTER_JOB_ROUTES: ${{ vars.ROUTER_JOB_ROUTES || 'M34+,M34A+,M102' }}
+      OMP_NUM_THREADS: '1'
+      JOB: ${{ inputs.job || (github.event.schedule == '43 12 * * *' && 'ridership' || 'live') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-api.txt
+      - name: Install API dependencies
+        run: python -m pip install -r requirements-api.txt
+      - name: Restore and verify frozen forecast artifact
+        if: env.JOB == 'ridership'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download forecast-worker-model-v1 --repo "$GITHUB_REPOSITORY" --pattern 'forecast-worker-model.zip'
+          sha256sum --check documentation/forecast-worker-model.sha256
+          unzip -q forecast-worker-model.zip
+      - name: Collect and record
+        run: python -m scripts.scheduled_collection "$JOB"
