@@ -210,7 +210,7 @@ return <div className={planningPage ? 'planner-app route-shell route-shell-plann
   <h1>{planningPage?'Service planning':pageLabels[page]}</h1>
   <div className="route-page-tools">
   {(workspace||page==='Route detail')&&<div className="route-toolbar"><label htmlFor="workspace-route">Selected route</label>
- {routeLoading?<RouteListSkeleton/>:routeLoadError?<span role="alert">Routes unavailable. <button type="button" onClick={loadRoutes}><RefreshCw size={14} aria-hidden="true"/>Retry</button></span>:
+ {routeLoading?<RouteListSkeleton/>:routeLoadError?<span role="alert">Routes unavailable. <a href="/api/routes" target="_blank" rel="noreferrer">Sign in to the API</a> and then <button type="button" onClick={loadRoutes}><RefreshCw size={14} aria-hidden="true"/>Retry</button></span>:
  <select id="workspace-route" value={route} onChange={event=>S(event.target.value)} disabled={!pickerRoutes.length}>
   {!pickerRoutes.length&&<option value="">No routes available</option>}
   {pickerRoutes.map(item=><option key={item.route} value={item.route}>{item.route} - {item.name}</option>)}
