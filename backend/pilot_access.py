@@ -4,6 +4,7 @@ import binascii
 from hmac import compare_digest
 import json
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -12,6 +13,18 @@ from starlette.responses import JSONResponse
 
 
 ROLES = {'viewer', 'planner', 'reviewer', 'admin'}
+
+PUBLIC_READ_PATHS = {
+    '/', '/api/routes', '/api/routes/compare', '/api/data/coverage',
+    '/api/data/capabilities', '/api/rankings', '/api/route-groups', '/api/models',
+    '/api/evaluation', '/api/pilot/timetable', '/api/pilot/route-design',
+    '/api/pilot/recent-boardings', '/api/pilot/forecasts', '/api/pilot/hourly-benchmark',
+}
+PUBLIC_ROUTE_PATH = re.compile(
+    r'/api/(?:routes/[^/]+/(?:history|hourly|geometry|audit|published-performance)'
+    r'|live/routes/[^/]+/(?:vehicles|alerts|history|latest-loads)|monitor/[^/]+)'
+)
+
 
 
 def configured_users():
@@ -33,6 +46,7 @@ def configured_users():
 
 def install_auth(app):
     users = configured_users()
+    public_read = os.environ.get('ROUTER_PUBLIC_READ') == '1'
     trusted = {item.strip().rstrip('/') for item in os.environ.get('ROUTER_TRUSTED_ORIGINS', '').split(',') if item.strip()}
 
     @app.middleware('http')
@@ -59,6 +73,15 @@ def install_auth(app):
             name, password = '', ''
         user = users.get(name)
         if not user or not compare_digest(user['password'].encode(),password.encode()):
+            path = request.url.path
+            if (public_read and request.method in ('GET','HEAD')
+                    and not request.query_params.get('session_id')
+                    and (path in PUBLIC_READ_PATHS or PUBLIC_ROUTE_PATH.fullmatch(path))):
+                request.state.actor = 'public-viewer'
+                request.state.role = 'viewer'
+                response = await call_next(request)
+                response.headers['Cache-Control'] = 'private, no-store'
+                return response
             return JSONResponse({'detail':'Sign in to RouteRanker.'},status_code=401,
                                 headers={'WWW-Authenticate':'Basic realm="RouteRanker", charset="UTF-8"'})
         request.state.actor, request.state.role = name,user['role']

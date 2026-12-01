@@ -122,16 +122,22 @@ def recent_boardings(route: str):
 
 
 @router.get('/api/pilot/forecasts')
-def registered(route: str, all_routes: bool = False):
+def registered(request: Request, route: str, all_routes: bool = False):
     with connection() as conn:
         service.required_route(conn,current_version(conn),route)
-        return {'items':conn.execute("""
+        items = conn.execute("""
         SELECT f.*,s.actual,s.model_error,s.baseline_error,s.receipt_sha256 AS outcome_sha256
         FROM rr_pilot_forecasts f LEFT JOIN LATERAL
          (SELECT * FROM rr_pilot_forecast_scores WHERE route=f.route AND target_date=f.target_date
           ORDER BY scored_at ASC LIMIT 1) s ON true
         WHERE (%s OR f.route=%s) ORDER BY f.target_date DESC,f.route LIMIT 100
-        """,(all_routes,route)).fetchall()}
+        """,(all_routes,route)).fetchall()
+        if request.state.actor == 'public-viewer':
+            for row in items:
+                row.pop('actor',None)
+                row['payload'].pop('source_receipt',None)
+                row['payload'].pop('feature_values',None)
+        return {'items':items}
 
 
 @router.post('/api/pilot/forecasts/score')
