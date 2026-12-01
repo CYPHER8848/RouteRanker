@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Activity,CalendarCheck,ClipboardCheck,Download} from 'lucide-react';
-import {CartesianGrid,Legend,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
+import {Bar,BarChart,CartesianGrid,Legend,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
 import AnalysisSwitch from './AnalysisSwitch';
 import {downloadCsv} from './downloadCsv';
 import {Metrics,number,type Row} from './PlanningCards';
@@ -13,17 +13,19 @@ async function pilotApi(path:string, body?:Row,signal?:AbortSignal){
  return data;
 }
 
-function useRead(path:string, revision=0): {data?:Row;error?:string}{
- const [state,setState]=useState<{path:string;data?:Row;error?:string}>({path:''});
+function useRead(path:string, revision=0): {data?:Row;error?:string;loading:boolean}{
+ const [state,setState]=useState<{path:string;revision:number;data?:Row;error?:string}>({path:'',revision:-1});
  useEffect(()=>{
   const controller=new AbortController();
-  setState({path});
   pilotApi(path,undefined,controller.signal)
-   .then(data=>{if(!controller.signal.aborted)setState({path,data})})
-   .catch(error=>{if(!controller.signal.aborted)setState({path,error:error.message})});
+   .then(data=>{if(!controller.signal.aborted)setState({path,revision,data})})
+   .catch(error=>{if(!controller.signal.aborted)setState(previous=>({
+    path,revision,data:previous.path===path?previous.data:undefined,error:error.message
+   }))});
   return ()=>controller.abort();
  },[path,revision]);
- return state.path===path?state:{};
+ if(state.path!==path)return {loading:true};
+ return {data:state.data,error:state.revision===revision?state.error:undefined,loading:state.revision!==revision};
 }
 
 function FeedStatus(){
@@ -50,6 +52,65 @@ const tomorrowDate=(offset=1)=>{
  const day=new Date(Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day)+offset));
  return day.toISOString().slice(0,10);
 };
+
+function HourlyCoverage({days, checkedAt, refresh, refreshing}: {days:Row[]; checkedAt:string; refresh:()=>void; refreshing:boolean}){
+ const [selected,setSelected]=useState('');
+ const [shown,setShown]=useState(24);
+ const [playing,setPlaying]=useState(false);
+ const day=days.find(item=>item.date===selected)??days.find(item=>item.boardings!=null)??days[0];
+ useEffect(()=>{
+  if(!playing)return;
+  if(shown===24)return;
+  const timer=window.setTimeout(()=>setShown(value=>value+1),160);
+  return ()=>window.clearTimeout(timer);
+ },[playing,shown]);
+ if(!day)return null;
+ const hours:(number|null)[]=day.hours??Array(24).fill(null);
+ const revealed=hours.slice(0,shown);
+ const received=revealed.filter(value=>value!=null).length;
+ const published=hours.filter(value=>value!=null).length;
+ const chart=hours.map((value,hour)=>({hour:String(hour).padStart(2,'0')+':00',boardings:hour<shown?value:null}));
+ const maxBoardings=Math.max(1,...hours.map(value=>value??0));
+ const replaying=playing&&shown<24;
+ const status=day.boardings!=null?'Complete day':published===0?'Awaiting publication':published<24?'Partial publication':'Daily total unavailable';
+ return <section aria-label="Hourly boarding coverage">
+  <h3>Hourly boarding coverage</h3>
+  <div className="filters">
+   <label>Observation date<select value={day.date} onChange={event=>{setSelected(event.target.value);setPlaying(false);setShown(24);}}>
+    {days.map(item=><option key={item.date}>{item.date}</option>)}
+   </select></label>
+   <button type="button" disabled={!published} onClick={()=>{
+    if(replaying){setPlaying(false);}
+    else if(shown<24){setPlaying(true);}
+    else{setShown(0);setPlaying(true);}
+   }}>{replaying?'Pause replay':shown<24?'Resume replay':'Replay hours'}</button>
+   {shown<24&&<button type="button" onClick={()=>{setPlaying(false);setShown(24);}}>Show all hours</button>}
+   <button type="button" disabled={refreshing} onClick={refresh}>{refreshing?'Checking MTA...':'Check for new data'}</button>
+  </div>
+  <p><strong>{status}</strong> ? {published} of 24 published hours{day.boardings!=null?` ? ${number(day.boardings)} daily boardings`:''}</p>
+  {published>0&&<>
+   <div aria-hidden="true">
+    <ResponsiveContainer width="100%" height={210}>
+     <BarChart data={chart} margin={{left:4,right:12,top:8,bottom:4}}>
+      <CartesianGrid strokeDasharray="3 3" vertical={false}/>
+      <XAxis dataKey="hour" interval={3}/>
+      <YAxis domain={[0,maxBoardings]} width={44}/>
+      <Tooltip filterNull/>
+      <Bar dataKey="boardings" name="Published boardings" fill="#1e40af" radius={[3,3,0,0]} isAnimationActive={false}/>
+     </BarChart>
+    </ResponsiveContainer>
+   </div>
+   <p><progress aria-label="Hourly replay progress" max={24} value={shown}/> {shown} / 24 hours reviewed. {received} published records revealed.</p>
+  </>}
+  <details><summary>Hourly records</summary><div className="scroll">
+   <table aria-label="Published boarding count by hour"><thead><tr><th scope="col">Hour (New York)</th><th scope="col">Boardings</th></tr></thead>
+   <tbody>{chart.map((item,hour)=><tr key={item.hour}><th scope="row">{item.hour}</th>
+    <td>{hour>=shown?'Awaiting replay':item.boardings==null?'Missing':number(item.boardings)}</td></tr>)}</tbody>
+   </table>
+  </div></details>
+  <p className="caption">Publisher checked {new Date(checkedAt).toLocaleString(undefined,{timeZone:'America/New_York'})} New York time.</p>
+ </section>;
+}
 
 export function ProspectiveForecasts({route}:{route:string}){
  const [date,setDate]=useState(()=>tomorrowDate());
@@ -92,9 +153,51 @@ export function ProspectiveForecasts({route}:{route:string}){
    setBusy(false);
   }
  }
+ const [historyRevision, refreshHistory]=useState(0);
+ const {data:recent,error:recentError,loading:refreshingHistory}=useRead('recent-boardings?route='+encodeURIComponent(route),historyRevision);
+ const nextDate=recent?.tomorrow??tomorrowDate();
+ const nextForecast=(data?.items??[]).find((row:Row)=>row.route===route&&row.target_date===nextDate);
+ const [registeredDate,setRegisteredDate]=useState('');
+ const registeredForRoute:Row[]=(data?.items??[]).filter((row:Row)=>row.route===route);
+ const selectedForecast=registeredForRoute.find(row=>row.target_date===registeredDate)??nextForecast??registeredForRoute[0];
+ useEffect(()=>{
+  const timer=window.setInterval(()=>refreshHistory(value=>value+1),3_600_000);
+  return ()=>window.clearInterval(timer);
+ },[]);
+ const forecastInputs=selectedForecast?.payload.input_dates??[];
  const scored:Row[]=(data?.items??[]).filter((row:Row)=>row.actual!=null);
  const average=(key:string)=>scored.length?scored.reduce((total,row)=>total+row[key],0)/scored.length:null;
  return <div>
+  <h2>Boarding forecast for {route}</h2>
+  <Metrics items={[{label:`Predicted boardings for ${nextDate}`,value:nextForecast?.payload.prediction},
+    {label:'Seasonal baseline',value:nextForecast?.payload.baseline}]}/>
+  {data&&!nextForecast&&<button type="button" disabled={busy} onClick={()=>void submit(nextDate)}>Generate tomorrow's forecast</button>}
+  <p>The table covers the last seven completed New York dates. Published totals can appear before they qualify for forecast training or scoring.</p>
+  {recentError&&<p role="alert">{recentError} <button type="button" onClick={()=>refreshHistory(value=>value+1)}>Retry recent boardings</button></p>}
+  {!recent&&!recentError&&<p role="status">Checking MTA for recent boarding totals...</p>}
+  {recent&&<details><summary>Daily boarding totals and publication status</summary><div className="scroll"><table aria-label="Previous seven days of boardings">
+    <thead><tr><th scope="col">New York date</th><th scope="col">Published boardings</th></tr></thead>
+    <tbody>{recent.items.map((row:Row)=><tr key={row.date}><th scope="row">{row.date}</th>
+      <td>{row.boardings==null?'Complete day not published':number(row.boardings)}</td></tr>)}</tbody>
+  </table></div></details>}
+  {recent?.reference_items?.length>0&&<details><summary>Earlier released boarding totals</summary><div className="scroll">
+    <table aria-label="Earlier released boardings"><thead><tr><th scope="col">New York date</th><th scope="col">Published boardings</th></tr></thead>
+    <tbody>{recent?.reference_items?.map((row:Row)=><tr key={row.date}><th scope="row">{row.date}</th><td>{number(row.boardings)}</td></tr>)}</tbody></table>
+  </div></details>}
+  <p className="caption">Source: MTA hourly ridership API.</p>
+  {recent&&<HourlyCoverage days={[...recent.items,...recent.reference_items]} checkedAt={recent.checked_at} refreshing={refreshingHistory} refresh={()=>refreshHistory(value=>value+1)}/>}
+  {selectedForecast&&<section aria-label="Registered date prediction">
+    <h3>Prediction for a registered date</h3>
+    <label>Registered forecast date<select value={selectedForecast.target_date} onChange={event=>setRegisteredDate(event.target.value)}>
+      {registeredForRoute.map(row=><option key={row.target_date}>{row.target_date}</option>)}
+    </select></label>
+    <Metrics items={[{label:'Predicted boardings',value:selectedForecast.payload.prediction},{label:'Seasonal baseline',value:selectedForecast.payload.baseline}]}/>
+    <p><strong>{forecastInputs.length} released input days</strong> ? Minimum required: 2 ? Data cutoff: {selectedForecast.payload.available_through??'Unavailable'}</p>
+    <details><summary>Forecast inputs and issue time</summary>
+     <p>Issued {new Date(selectedForecast.issued_at).toLocaleString(undefined,{timeZone:'America/New_York'})} New York time.</p>
+     <ul>{forecastInputs.map((input:Row|string,index:number)=><li key={index}>{typeof input==='string'?input:`${input.date} ? ${number(input.rides)} boardings`}</li>)}</ul>
+    </details>
+  </section>}
   <h2><CalendarCheck size={20} aria-hidden="true"/> Next 7 days: boarding forecasts</h2>
   <p>Forecasts use complete days fetched from the MTA hourly ridership API. The next seven New York dates are checked independently, using only eligible same-weekday inputs after the release holdback. Issued pairs stay fixed and can be scored after the outcome matures.</p>
   <div className="filters"><label>Future service date<input type="date" value={date} min={tomorrowDate()} max={tomorrowDate(7)} onChange={e=>setDate(e.target.value)}/></label>
@@ -104,11 +207,11 @@ export function ProspectiveForecasts({route}:{route:string}){
   <label><input type="checkbox" checked={allRoutes} onChange={event=>setAllRoutes(event.target.checked)}/> Show all registered routes</label>
   {!data&&!readError&&<p role="status">Loading registered forecasts...</p>}
   <Metrics items={[{label:'Scored forecast pairs',value:scored.length},{label:'Candidate MAE',value:average('model_error')},{label:'Seasonal MAE',value:average('baseline_error')}]}/>
-  <div className="scroll"><table><thead><tr>{['Route','Target','Issued (NY time)','Candidate','Seasonal baseline','Observed','Outcome status'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
+  <div className="scroll"><table><thead><tr>{['Route','Target','Issued (NY time)','Predicted boardings','Seasonal baseline','Actual boardings','Outcome status'].map(label=><th scope="col" key={label}>{label}</th>)}</tr></thead>
   <tbody>{data?.items.map((row:Row)=><tr key={row.route+row.target_date}><th scope="row">{row.route}</th><td>{row.target_date}</td>
     <td>{new Date(row.issued_at).toLocaleString(undefined,{timeZone:'America/New_York'})}</td>
     <td>{number(row.payload.prediction)}</td><td>{number(row.payload.baseline)}</td>
-    <td>{number(row.actual)}</td><td>{row.actual!=null?'Scored':<button type="button" disabled={busy} onClick={()=>void submit(row.target_date,true,row.route)}>Score when mature</button>}</td>
+    <td>{row.actual==null?'Pending release and scoring':number(row.actual)}</td><td>{row.actual!=null?'Scored':<button type="button" disabled={busy} onClick={()=>void submit(row.target_date,true,row.route)}>Score when mature</button>}</td>
   </tr>)}</tbody></table></div>
   {data?.items.length===0&&<p>{allRoutes?'No forecasts have been registered yet.':`No forecasts registered for ${route}. Select ?Show all registered routes? to inspect existing forecasts, or register a future date above.`}</p>}
  </div>;

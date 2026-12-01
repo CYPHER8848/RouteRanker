@@ -1,5 +1,6 @@
 """Issue daily forecasts before service and score subsequently imported outcomes."""
 from datetime import datetime,timedelta,timezone,date
+import json
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter,HTTPException,Request
@@ -74,6 +75,46 @@ def register(target: Target,request: Request):
         if not saved:
             raise HTTPException(409,'A forecast already exists for this route and date.')
         return saved
+
+
+@router.get('/api/pilot/recent-boardings')
+def recent_boardings(route: str):
+    today = datetime.now(ZoneInfo('America/New_York')).date()
+    dates = [today - timedelta(days=offset) for offset in range(7, 0, -1)]
+    with connection() as conn:
+        service.required_route(conn, current_version(conn), route)
+    try:
+        observations, receipt = pilot_source.capture(route, dates)
+    except (OSError, ValueError, KeyError, ArithmeticError):
+        raise HTTPException(503, 'Recent boarding totals could not be checked with MTA.') from None
+    reference_dates = [today - timedelta(days=offset) for offset in range(21, 14, -1)]
+    reference = {}
+    reference_receipt = None
+    if len(observations) < len(dates):
+        try:
+            reference, reference_receipt = pilot_source.capture(route, reference_dates)
+        except (OSError, ValueError, KeyError, ArithmeticError):
+            pass
+
+    def daily_rows(days, totals, source):
+        by_date = {day.isoformat(): {} for day in days}
+        for item in json.loads(source['publisher_rows']):
+            stamp = datetime.fromisoformat(item['transit_timestamp'])
+            by_date[stamp.date().isoformat()][stamp.hour] = float(item['rides'])
+        return [
+            {'date': day, 'boardings': totals.get(day.isoformat()),
+             'hours': [by_date[day.isoformat()].get(hour) for hour in range(24)]}
+            for day in days
+        ]
+
+    return {
+        'route': route,
+        'tomorrow': today + timedelta(days=1),
+        'checked_at': receipt['capture_time'],
+        'reference_items': daily_rows(reference_dates, reference, reference_receipt)
+                           if reference_receipt else [],
+        'items': daily_rows(dates, observations, receipt),
+    }
 
 
 @router.get('/api/pilot/forecasts')
