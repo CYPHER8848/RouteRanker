@@ -29,7 +29,7 @@ numpy==2.2.6
 packaging==26.0
 pandas==2.2.3
 parso==0.8.7
-pillow==12.1.1
+pillow==13.0.0
 platformdirs==4.12.4
 prompt-toolkit==3.0.52
 psutil==7.2.2
