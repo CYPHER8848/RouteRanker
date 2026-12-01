@@ -12,7 +12,8 @@ tmp/
 node_modules/
 frontend/dist/
 .env
-.streamlit/secrets.toml
+/.streamlit/
+/documentation/DASHBOARD.md
 playwright-artifacts/
 handoff/
 

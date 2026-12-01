@@ -92,6 +92,6 @@ python scripts/audit_service_scenarios.py
 python -m unittest discover -s tests -v
 ```
 
-The [Streamlit interface](DASHBOARD.md) exposes these calculations with baseline dates, demand
+The [planning application](APPLICATION.md) exposes scenario calculations with baseline dates, demand
 assumptions, declared limits, source withholding and unassessed feasibility beside the
 comparison. Operational scheduling and measured passenger benefits require additional work.

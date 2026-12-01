@@ -134,14 +134,12 @@ layer without changing forecasts or assigning crowding labels. The
 source clarification from historical planning-review signals. The
 [frequency-scenario component](documentation/SERVICE_SCENARIOS.md) compares assumed trip changes
 and scheduled bus-hour requirements without generating timetables or claiming passenger benefits.
-The [Streamlit workspace](documentation/DASHBOARD.md) connects the completed analysis through
-eleven functional workspaces, interactive route/date filters, forecasts, evidence exports and live
-scenario arithmetic. Start it with `python -m streamlit run streamlit_app.py` after installing
-`requirements-dashboard.txt` and restoring the validated local artifacts. It binds to
-http://127.0.0.1:8501 by default.
+The [planning application](documentation/APPLICATION.md) presents route review,
+forecasts, evidence exports, replay and timetable scenarios through React, FastAPI
+and PostgreSQL. See the [deployment guide](documentation/DEPLOYMENT.md) for setup
+and the required data bundle.
 
 Future development includes publication-vintage validation and prospective evaluation.
-FastAPI/PostgreSQL may support shared access and persistent scenario storage later.
 Operational forecasting still requires verified publication timing and prospective acceptance.
 
 The [delivery status](documentation/DELIVERY_STATUS.md) records the added GTFS upload,

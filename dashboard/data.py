@@ -33,7 +33,7 @@ def catalog():
     try:
         return json.loads(CATALOG.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise DataUnavailable("The dashboard data manifest is missing or unreadable. See documentation/DASHBOARD.md.") from exc
+        raise DataUnavailable("The dashboard data manifest is missing or unreadable. See documentation/dashboard_data_manifest.json.") from exc
 
 
 def checked_bytes(path, expected):
@@ -67,7 +67,7 @@ def table(name):
     try:
         stat = path.stat()
     except OSError as exc:
-        raise DataUnavailable(f"Missing {entry['path']}. Restore the local artifacts described in documentation/DASHBOARD.md.") from exc
+        raise DataUnavailable(f"Missing {entry['path']}. Restore the local artifacts described in documentation/dashboard_data_manifest.json.") from exc
     frame = _read_table(str(path), entry["sha256"], stat.st_size, stat.st_mtime_ns)
     if len(frame) != entry["rows"] or list(frame.columns) != entry["columns"]:
         raise DataUnavailable(f"Schema or row count mismatch: {name}")

@@ -47,6 +47,6 @@ try:
 except DataUnavailable as exc:
     st.title("Data setup required")
     st.error(str(exc))
-    st.info("This workspace requires the validated local analysis products. Restore the original bundle or reproduce the pipeline described in documentation/DASHBOARD.md. No sample data is substituted.")
+    st.info("This workspace requires the validated local analysis products. Restore the original bundle or reproduce the pipeline described in documentation/dashboard_data_manifest.json. No sample data is substituted.")
 st.divider()
 st.caption("RouteRanker · Planning evidence, not automated service instructions · New York local observation dates")
