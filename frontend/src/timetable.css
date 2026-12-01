@@ -1,0 +1,89 @@
+.timetable-workspace{min-width:0;padding:0;overflow:hidden}
+.timetable-filters,.timetable-toolbar{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:10px 0}
+.timetable-filters label,.timetable-controls label{display:grid;gap:5px;min-width:0}
+.timetable-filters label{flex:0 1 auto;max-width:100%}
+.timetable-filters select{min-width:0;width:100%;max-width:540px;text-overflow:ellipsis}
+.timetable-layout{display:grid;grid-template-columns:minmax(210px,270px) minmax(0,1fr);align-items:stretch}
+.timetable-controls{position:static;width:100%;height:auto;color:inherit;display:grid;align-content:start;gap:12px;background:var(--plan-panel,#f0f5f6);padding:16px;border-right:1px solid var(--plan-border,#d1dee2)}
+.timetable-pattern-panel{display:grid;gap:10px;min-width:0;border-bottom:1px solid #ccdeda;padding-bottom:12px}
+.timetable-pattern-panel select{max-width:100%;text-overflow:ellipsis}
+.timetable-pattern-panel dl{display:grid;grid-template-columns:1fr;gap:6px;margin:0;line-height:1.4}
+.timetable-pattern-panel dt{font-size:11px;color:#4c6870}
+.timetable-pattern-panel dd{overflow-wrap:anywhere;font-size:12px;color:#23474e}
+.timetable-controls h3,.timetable-controls p{margin:0}
+.timetable-schedule-fields{display:grid;gap:10px;min-width:0}
+.timetable-schedule-fields[hidden]{display:none}
+.timetable-line-switch{margin-top:0!important}
+.timetable-stop-sequence{list-style:none;padding:0;margin:0;max-height:420px;overflow:auto}
+.planner-app .timetable-stop-sequence button{width:100%;display:grid;grid-template-columns:23px minmax(0,1fr);gap:6px;text-align:left;padding:7px 5px;background:transparent;color:var(--plan-text,#183741);font-size:12px;border-radius:4px}
+.timetable-stop-sequence li+li{border-top:1px solid var(--plan-border,#d1dee2)}
+.timetable-stop-sequence button span{font-variant-numeric:tabular-nums;color:var(--plan-muted,#4b656e)}
+.planner-app .timetable-stop-sequence button[aria-pressed=true]{background:var(--plan-selection,#e1efee);color:var(--plan-accent,#126b6e)}
+.timetable-controls input,.timetable-controls select{box-sizing:border-box;width:100%;min-width:0;margin:0}
+.timetable-main{min-width:0;padding:16px}
+.timetable-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(24px,1fr);gap:2px;overflow:auto;padding:4px}
+.planner-app .timetable-bars button{display:grid;gap:4px;justify-items:center;background:#f4f8fa;color:#294b58;font-size:11px;padding:4px 2px;min-width:0}
+.planner-app .timetable-bars button[aria-pressed=true]{background:#d6ece8;outline:1px solid #498781}
+.timetable-bar-track{display:flex;align-items:end;justify-content:center;gap:2px;width:100%;height:78px;border-bottom:1px solid #b8cace}
+.timetable-bar-track i{width:32%;background:var(--plan-accent,#126b6e);border-radius:2px 2px 0 0}
+.timetable-bar-track i+i{background:var(--plan-proposal,#92601f)}
+.timetable-toolbar{align-items:center;justify-content:space-between}
+.timetable-scroll{max-height:clamp(330px,52vh,680px);overflow:auto;border:1px solid #d7e5e8;border-radius:8px;margin-top:8px}
+.timetable-scroll table{width:max-content;min-width:100%;border-spacing:0}
+.timetable-scroll th,.timetable-scroll td{white-space:nowrap;padding:7px 10px}
+.timetable-scroll thead th{position:sticky;top:0;z-index:2;background:#e7f0f0}
+.timetable-scroll th:first-child{position:sticky;left:0;background:#eef6f5;z-index:1}
+.timetable-scroll thead th:first-child{z-index:3}
+.timetable-scroll tbody tr[data-selected=true]>*{background:#dfefec}
+.planner-app .timetable-scroll th button{background:transparent;color:#184953;padding:0;text-align:left;white-space:normal;border:0;max-width:200px}
+.timetable-map{margin:12px 0 18px}
+.timetable-map label{margin-bottom:10px}
+.timetable-plan-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.timetable-plan-heading span{background:#dbecea;color:#23535a;border-radius:5px;padding:2px 6px;font-size:11px}
+.timetable-cost-settings{margin:0}
+.timetable-cost-settings label{margin-top:8px}
+.timetable-draft-summary{display:grid;grid-template-columns:1fr;gap:7px;border-top:1px solid #cddfdd;margin:0;padding-top:8px;line-height:1.4}
+.timetable-draft-summary>div{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.timetable-draft-summary dt{color:#42626b;font-size:11px}
+.timetable-draft-summary dd{font-weight:700;font-variant-numeric:tabular-nums}
+.timetable-view-switch{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #dce6e8;margin-top:12px}
+.planner-app .timetable-view-switch button{background:transparent;color:#325968;border-bottom:2px solid transparent;border-radius:4px 4px 0 0;padding:7px 10px;font-size:12px}
+.planner-app .timetable-view-switch button[aria-pressed=true]{background:var(--plan-selection,#e1efee);color:var(--plan-accent,#126b6e);border-bottom-color:var(--plan-accent,#126b6e)}
+@media(max-width:780px){.timetable-layout{grid-template-columns:minmax(0,1fr)}.timetable-controls{border-right:0;border-bottom:1px solid #d5e5e3}.timetable-main{padding:12px}.timetable-filters label{width:100%}.timetable-scroll th:first-child{min-width:110px;max-width:145px}}
+
+.timetable-layout{grid-template-columns:74px minmax(210px,270px) minmax(0,1fr)}
+.timetable-rail{display:flex;flex-direction:column;gap:4px;padding:6px 3px;background:white;border-right:1px solid var(--plan-border,#d1dee2)}
+.planning-design .timetable-rail button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:100%;height:auto;min-height:53px;padding:4px 2px;font-size:11px;color:var(--plan-muted,#4b656e);background:transparent;border:0;border-left:3px solid transparent}
+.planning-design .timetable-rail button[aria-pressed=true]{background:var(--plan-selection,#e1efee);color:var(--plan-accent,#126b6e);border-left-color:currentColor}
+.timetable-controls{padding:12px;gap:10px}
+.timetable-production{border-top:1px solid var(--plan-border,#d1dee2);padding-top:10px;min-width:0}
+.timetable-production table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.timetable-production th,.timetable-production td{padding:4px;text-align:right}
+.timetable-production th:first-child{text-align:left}
+.timetable-production tbody th{font-weight:500}
+.timetable-production tbody tr{border-top:1px solid var(--plan-border,#d1dee2)}
+@media(max-width:1050px){.timetable-layout{grid-template-columns:64px minmax(180px,220px) minmax(0,1fr)}}
+@media(max-width:780px){.timetable-layout{grid-template-columns:minmax(0,1fr)}.timetable-rail{flex-direction:row;border-right:0;border-bottom:1px solid var(--plan-border,#d1dee2)}.planning-design .timetable-rail button{flex:1;min-height:38px;flex-direction:row;gap:6px}}
+
+.timetable-compare-dialog{width:min(440px,calc(100vw - 32px));padding:20px;border:1px solid #cbdade;border-radius:10px;color:#183741;background:#fff}
+.timetable-compare-dialog::backdrop{background:#112c3690}
+.timetable-compare-dialog h3{margin:0 0 10px}
+.timetable-compare-dialog .actions{justify-content:flex-end;margin-bottom:0}
+
+.timetable-map-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+.timetable-map-controls>label{display:grid;gap:4px;min-width:0;flex:1 1 220px}
+.timetable-map-controls select{width:100%;min-width:0;text-overflow:ellipsis}
+.timetable-map-terminals{display:grid;gap:4px;font-size:12px}
+.timetable-map-terminals b{display:inline-block;min-width:36px;color:#176d49}
+.timetable-map-terminals span:last-child b{color:#9b3535}
+
+.timetable-indicator-graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:8px;margin-block:12px}
+.timetable-indicator-graphs>.caption{grid-column:1/-1}
+.timetable-indicator-graphs section{margin:0;padding:10px 12px;border:1px solid var(--plan-border,#dbe5f2);border-radius:6px}
+.timetable-indicator-graphs h4{margin:0 0 6px;font-size:13px}
+.timetable-indicator-series{display:flex;justify-content:center;gap:12px}
+.timetable-indicator-bar{display:grid;justify-items:center;gap:4px;font-size:12px}
+.timetable-indicator-bar strong{font-variant-numeric:tabular-nums}
+.timetable-indicator-track{display:flex;align-items:flex-end;width:28px;height:80px;background:#edf2f8;border-bottom:1px solid #cbd5e1}
+.timetable-indicator-track i{display:block;width:100%;background:var(--plan-accent,#1e40af);border-radius:3px 3px 0 0}
+.timetable-indicator-track i[data-series=Proposal]{background:#a86510}

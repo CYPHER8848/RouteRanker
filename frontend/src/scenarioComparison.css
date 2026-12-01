@@ -1,0 +1,50 @@
+.scenario-comparison .scenario-demand {
+  margin: .5rem 0 1rem;
+  color: var(--muted-foreground);
+}
+
+.scenario-comparison table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-comparison table th,
+.scenario-comparison table td {
+  padding: .55rem .4rem;
+  vertical-align: top;
+}
+
+.scenario-comparison tbody th {
+  white-space: normal;
+  line-height: 1.35;
+}
+
+.scenario-comparison td,
+.scenario-comparison thead th:not(:first-child) {
+  text-align: right;
+}
+
+.scenario-comparison td small {
+  display: block;
+  font-size: .8rem;
+  color: var(--muted-foreground);
+}
+
+.scenario-comparison .scenario-export {
+  margin-bottom: .6rem;
+}
+
+.scenario-comparison dd {
+  overflow-wrap: anywhere;
+}
+.scenario-side-by-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.scenario-side-by-side>article{padding:18px;border:1px solid #d7e3e6;border-top:3px solid #64748b;border-radius:10px;background:#f8fafc}
+.scenario-side-by-side>article:last-child{border-top-color:#087f8c;background:#f0f8f6}
+.scenario-side-by-side h3{margin:0 0 16px}
+.scenario-side-by-side dl{margin:0;display:grid;gap:14px}
+.scenario-side-by-side dt{font-size:13px;color:#526675}
+.scenario-side-by-side dd{margin:4px 0;font-size:25px;font-weight:650}
+.scenario-side-by-side dd small{display:block;font-size:12px;font-weight:400;color:#526675}
+.scenario-evidence-needs{padding:16px;border:1px solid #e5dcc4;border-radius:9px;background:#fffaf0;margin:16px 0}
+.scenario-evidence-needs li{margin:8px 0;line-height:1.5}
+@media(max-width:480px){.scenario-side-by-side{gap:8px}.scenario-side-by-side>article{padding:10px}.scenario-side-by-side dd{font-size:21px}.scenario-side-by-side h3{font-size:15px}}

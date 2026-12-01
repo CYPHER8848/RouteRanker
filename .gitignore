@@ -1,0 +1,51 @@
+.venv/
+.venv-forecast/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/
+data/processed/
+data/app/
+tmp/
+.tools/
+*.log
+node_modules/
+frontend/dist/
+.env
+.streamlit/secrets.toml
+playwright-artifacts/
+handoff/
+
+# Local resources and generated artifacts.
+/AGENTS.md
+/START_HERE.md
+/docs/
+/journal/
+/reports/
+/.vscode/
+*.docx
+*.pdf
+
+# Local export helpers.
+/scripts/prepare_dataset_handoff.py
+/scripts/build_dataset_links_document.py
+/scripts/build_week1_deliverables.py
+
+.venv-application/
+
+# Local browser sessions, diagnostics and credentials.
+.playwright-cli/
+.pytest_cache/
+output/
+.env.*
+!.env.example
+*.local
+secrets/
+*.pem
+*.key
+
+# Local handoff and superseded walkthrough.
+/documentation/DEMO_AND_DEPLOYMENT.md
+/documentation/REVIEW_BUNDLE.md
+/scripts/package_review.py
+/frontend/.vercel/

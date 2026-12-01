@@ -1,0 +1,15 @@
+services:
+  application:
+    restart: unless-stopped
+    environment:
+      ROUTER_REQUIRE_AUTH: "1"
+      ROUTER_USERS_FILE: /run/secrets/route_ranker_users
+      ROUTER_TRUSTED_ORIGINS: ${ROUTER_TRUSTED_ORIGINS:?Set the HTTPS origin for the pilot}
+      ROUTER_LIVE_COLLECTOR: "1"
+    secrets:
+      - route_ranker_users
+  database:
+    restart: unless-stopped
+secrets:
+  route_ranker_users:
+    file: ${ROUTER_USERS_FILE:?Set the path to the access file outside the checkout}

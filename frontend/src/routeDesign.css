@@ -1,0 +1,7 @@
+﻿.design-map-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:12px 0}
+.design-stops{max-height:270px;overflow:auto;border:1px solid #dce7ea;border-radius:8px;padding:6px}
+.design-stops label{display:flex;align-items:flex-start;gap:8px;padding:7px;border-bottom:1px solid #eef2f5}
+.design-stops input{flex:none;margin:4px 0 0}
+.design-stops small{display:block;color:#546b77}
+.route-design h2 svg{vertical-align:middle}
+@media(max-width:780px){.design-map-grid{grid-template-columns:minmax(0,1fr)}}
